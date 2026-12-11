@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../game/config/tuning.dart';
 import '../../game/crash_game.dart';
+import '../ui_assets.dart';
 
 /// Hold-to-drift handbrake button, fixed bottom-right.
 ///
@@ -52,12 +53,19 @@ class _DriftButtonState extends State<DriftButton> {
                   ? Palette.driftButtonPressed
                   : Palette.driftButtonIdle,
             ),
-            child: const Text(
-              'DRIFT',
-              style: TextStyle(
-                color: Palette.driftButtonText,
-                letterSpacing: 1.5,
-              ),
+            child: const Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GameIcon(UiAssets.drift, size: Tuning.driftButtonSize * 0.5),
+                Text(
+                  'DRIFT',
+                  style: TextStyle(
+                    color: Palette.driftButtonText,
+                    fontSize: 12,
+                    letterSpacing: 1.5,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

@@ -281,6 +281,11 @@ class Tuning {
   /// Devices above this pixel ratio load the 3x art, others the 2x art.
   static const double art3xThreshold = 2.25;
 
+  /// Drop shadow under sprites, in screen-fixed logical units (light from
+  /// the top-left, so shadows fall down-right).
+  static const double shadowOffsetX = 2.0;
+  static const double shadowOffsetY = 3.0;
+
   /// Smoke puffs per second from the bonnet at 1 HP.
   static const double damageSmokeRate = 6;
 
@@ -661,7 +666,7 @@ class Tuning {
   /// normal over [deathSlowMoRecover] real seconds; the camera zooms in.
   static const double deathSlowMo = 0.25;
   static const double deathSlowMoRecover = 1.2;
-  static const double deathCamZoom = 1.35;
+  static const double deathCamZoom = 1.8;
   static const double deathCamSmoothing = 0.08;
 
   /// Zoom punch on multi-crashes: extra zoom per crash beyond the first.
@@ -777,8 +782,8 @@ class Tuning {
   static const double cameraMaxSpeed = 3000;
 
   /// Zoom at standstill and at max speed (speed zoom).
-  static const double zoomAtRest = 1.0;
-  static const double zoomAtMaxSpeed = 0.9;
+  static const double zoomAtRest = 1.4;
+  static const double zoomAtMaxSpeed = 1.1;
 
   /// How fast zoom eases to its target (fraction per 60 fps frame).
   static const double zoomSmoothing = 0.04;
@@ -882,6 +887,8 @@ class Palette {
   static const statBar = teal;
   static const statBarEmpty = Color(0x33FFF4E0);
   static const locked = Color(0x80FFF4E0);
+
+  static const spriteShadow = Color(0x472B2D42);
 
   static const debugBackground = Color(0x992B2D42);
   static const debugText = Color(0xFF9CFF9C);

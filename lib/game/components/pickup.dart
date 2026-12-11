@@ -7,12 +7,13 @@ import '../art/art_atlas.dart';
 import '../config/tuning.dart';
 import '../crash_game.dart';
 import 'player_car.dart';
+import 'pooled.dart';
 
 enum PickupKind { coin, shield, repair, nitro, magnet }
 
 /// A collectible. Pooled by [PickupSpawner]; one object can become any kind.
 class Pickup extends PositionComponent
-    with HasGameReference<CrashGame>, CollisionCallbacks {
+    with HasGameReference<CrashGame>, CollisionCallbacks, PooledRemoval {
   Pickup({required this.onReleased})
     : super(
         size: Vector2.all(Tuning.pickupRadius * 2),
@@ -50,7 +51,7 @@ class Pickup extends PositionComponent
   void collect() {
     if (!alive) return;
     alive = false;
-    removeFromParent();
+    releaseToPool();
   }
 
   @override
@@ -97,11 +98,12 @@ class Pickup extends PositionComponent
 
   @override
   void render(Canvas canvas) {
+    if (!alive) return; // collected; removal pending
     final left = Tuning.pickupLifetime - _age;
     if (left < Tuning.pickupBlinkTime &&
         (left / Tuning.pickupBlinkInterval).floor().isOdd) {
       return;
     }
-    _renderer.render(canvas, _sprites[kind]!);
+    _renderer.renderWithShadow(canvas, _sprites[kind]!, angle);
   }
 }

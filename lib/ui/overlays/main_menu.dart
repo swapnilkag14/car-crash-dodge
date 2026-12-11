@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../game/config/tuning.dart';
 import '../../game/crash_game.dart';
+import '../ui_assets.dart';
 import 'garage.dart';
 import 'menu_widgets.dart';
 
@@ -19,15 +20,28 @@ class _MainMenuState extends State<MainMenu> {
   CrashGame get game => widget.game;
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    UiAssets.precache(context);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final s = game.save;
     return MenuScrim(
       children: [
-        const MenuTitle('CRASH\nARENA'),
+        Image.asset(
+          UiAssets.logo,
+          width: 280,
+          filterQuality: FilterQuality.medium,
+        ),
         const SizedBox(height: 20),
         MenuLine('Best score  ${s.bestScore}'),
         MenuLine('Best time  ${formatTime(s.bestTime)}'),
-        MenuLine('Coins  ${s.totalCoins}'),
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: CoinAmount(s.totalCoins),
+        ),
         const SizedBox(height: 14),
         SizedBox(
           width: 120,

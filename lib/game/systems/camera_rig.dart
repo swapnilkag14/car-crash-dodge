@@ -86,7 +86,10 @@ class CameraRig extends PositionComponent {
     // but stay smooth.
     if (_trauma > 0) {
       _shakeTime += dt;
-      final amp = Tuning.shakeMaxOffset * _trauma * _trauma;
+      // Divided by zoom so the shake looks the same size on screen at any
+      // zoom level.
+      final amp =
+          Tuning.shakeMaxOffset * _trauma * _trauma / camera.viewfinder.zoom;
       position.x +=
           amp *
           sin(_shakeTime * Tuning.shakeFrequency + _phaseX) *

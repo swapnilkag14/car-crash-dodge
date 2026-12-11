@@ -81,6 +81,9 @@ void main() {
       game.driftHeld = (i ~/ 90).isEven;
       if (i % 600 == 0) game.nitro.fill();
       if (i % 600 == 1) game.nitro.fire();
+      // Let async loads finish so new enemies mount (on a device this
+      // happens between frames on its own).
+      if (i % 10 == 0) await tester.pump();
       game.update(dt);
       maxEnemies = maxEnemies > game.spawner.active.length
           ? maxEnemies
@@ -96,6 +99,34 @@ void main() {
     expect(maxEnemies, lessThanOrEqualTo(Tuning.maxEnemiesEnd));
     expect(sawTypes, contains(EnemyType.chaser));
     expect(sawTypes.length, greaterThanOrEqualTo(3));
+    // No wrecked enemy may linger in the active list (pool leak).
+    await tester.pump();
+    game.update(dt);
+    expect(game.spawner.active.where((e) => !e.alive), isEmpty);
+
+    // Regression: an enemy wrecked in the same frame it spawned (before it
+    // mounted) must still go back to its pool.
+    // Clear the arena first so the chaser pool has room.
+    game.spawner.enabled = false;
+    for (final e in List.of(game.spawner.active)) {
+      e.destroy();
+    }
+    for (var i = 0; i < 3; i++) {
+      await tester.pump();
+      game.update(dt);
+    }
+    expect(game.spawner.active, isEmpty);
+    game.spawner.spawnForTest(EnemyType.chaser);
+    expect(game.spawner.active, hasLength(1));
+    final fresh = game.spawner.active.single;
+    expect(fresh.isMounted, isFalse);
+    game.rules.wreck(fresh); // same frame as the spawn
+    for (var i = 0; i < 5; i++) {
+      await tester.pump();
+      game.update(dt);
+    }
+    expect(game.spawner.active, isEmpty);
+    game.spawner.enabled = true;
 
     // Now let the player die.
     game.player

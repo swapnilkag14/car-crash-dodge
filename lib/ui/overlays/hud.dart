@@ -3,10 +3,11 @@ import 'package:flutter/scheduler.dart';
 
 import '../../game/config/tuning.dart';
 import '../../game/crash_game.dart';
+import '../ui_assets.dart';
+import 'garage.dart' show AtlasSpritePainter;
 
 /// HP, shield/magnet status, survival timer, live drift counter, score,
 /// coins, pause button and the popup (combos, drift bonus, pickups).
-/// Placeholder look until Milestone 5.
 class Hud extends StatefulWidget {
   const Hud({super.key, required this.game});
 
@@ -93,6 +94,15 @@ class _HudState extends State<Hud> with TickerProviderStateMixin {
     super.dispose();
   }
 
+  /// Active power-up badge, drawn from the same atlas sprite as the pickup.
+  Widget _pickupIcon(String frame) => Padding(
+    padding: const EdgeInsets.only(left: 4, right: 2),
+    child: SizedBox.square(
+      dimension: Tuning.hudIconSize * 1.3,
+      child: CustomPaint(painter: AtlasSpritePainter(widget.game.atlas, frame)),
+    ),
+  );
+
   static Color _popupColor(PopupKind k) => switch (k) {
     PopupKind.crash => Palette.comboText,
     PopupKind.drift => Palette.driftPopup,
@@ -117,28 +127,17 @@ class _HudState extends State<Hud> with TickerProviderStateMixin {
                 child: Row(
                   children: [
                     for (var i = 1; i <= Tuning.playerMaxHp; i++)
-                      Icon(
-                        Icons.favorite,
-                        size: Tuning.hudIconSize,
-                        color: i <= _hp
-                            ? Palette.hudHpFull
-                            : Palette.hudHpEmpty,
-                        shadows: _shadow,
+                      Padding(
+                        padding: const EdgeInsets.only(right: 3),
+                        child: GameIcon(
+                          UiAssets.heart,
+                          size: Tuning.hudIconSize * 1.25,
+                          dimmed: i > _hp,
+                        ),
                       ),
-                    if (_shield)
-                      const Icon(
-                        Icons.shield,
-                        size: Tuning.hudIconSize,
-                        color: Palette.pickupShield,
-                        shadows: _shadow,
-                      ),
+                    if (_shield) _pickupIcon('pickup_shield'),
                     if (_magnet > 0) ...[
-                      const Icon(
-                        Icons.blur_circular,
-                        size: Tuning.hudIconSize,
-                        color: Palette.pickupMagnet,
-                        shadows: _shadow,
-                      ),
+                      _pickupIcon('pickup_magnet'),
                       Text('$_magnet', style: _textStyle),
                     ],
                     Expanded(
@@ -150,11 +149,9 @@ class _HudState extends State<Hud> with TickerProviderStateMixin {
                     ),
                     Text('$_score', style: _textStyle),
                     const SizedBox(width: Tuning.hudPadding),
-                    const Icon(
-                      Icons.monetization_on,
-                      size: Tuning.hudIconSize,
-                      color: Palette.hudCoin,
-                      shadows: _shadow,
+                    const GameIcon(
+                      UiAssets.coin,
+                      size: Tuning.hudIconSize * 1.2,
                     ),
                     const SizedBox(width: 4),
                     Text('$_coins', style: _textStyle),
@@ -169,11 +166,9 @@ class _HudState extends State<Hud> with TickerProviderStateMixin {
               dimension: Tuning.hudRowHeight,
               child: IconButton(
                 onPressed: widget.game.pause,
-                icon: const Icon(
-                  Icons.pause_circle_filled,
-                  color: Palette.hudText,
-                  size: Tuning.hudIconSize * 1.5,
-                  shadows: _shadow,
+                icon: const GameIcon(
+                  UiAssets.pause,
+                  size: Tuning.hudIconSize * 1.6,
                 ),
               ),
             ),

@@ -10,6 +10,7 @@ import '../crash_game.dart';
 import '../effects/tyre_smoke.dart';
 import '../effects/wheel_fx.dart';
 import '../physics/car_physics.dart';
+import 'pooled.dart';
 import 'skid_marks.dart';
 
 /// Base enemy (and the basic Chaser). Pooled per type by [Spawner]: activated
@@ -18,7 +19,7 @@ import 'skid_marks.dart';
 /// Subclasses change behaviour by overriding [drive], [survivesCrashes] and
 /// [frameIndex] / [spritePaint]. Contact rules live in `CrashRules`.
 class EnemyCar extends PositionComponent
-    with HasGameReference<CrashGame>, CollisionCallbacks {
+    with HasGameReference<CrashGame>, CollisionCallbacks, PooledRemoval {
   EnemyCar({
     required this.type,
     required this.onReleased,
@@ -100,7 +101,7 @@ class EnemyCar extends PositionComponent
   void destroy() {
     if (!alive) return;
     alive = false;
-    removeFromParent();
+    releaseToPool();
   }
 
   @override
@@ -162,8 +163,15 @@ class EnemyCar extends PositionComponent
   }
 
   @override
-  void render(Canvas canvas) =>
-      _renderer.render(canvas, _frames[frameIndex], paint: spritePaint);
+  void render(Canvas canvas) {
+    if (!alive) return; // wrecked; removal pending
+    _renderer.renderWithShadow(
+      canvas,
+      _frames[frameIndex],
+      angle,
+      paint: spritePaint,
+    );
+  }
 
   /// Which sprite frame to draw (police lights, bomb fuse).
   int get frameIndex => 0;

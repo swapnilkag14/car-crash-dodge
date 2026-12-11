@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:flame/cache.dart';
@@ -86,7 +87,39 @@ class MarginSpriteRenderer {
 
   final Vector2 _pos;
   final Vector2 _size;
+  final Vector2 _shadowPos = Vector2.zero();
+
+  /// The sprite's own silhouette, tinted: a flat drop shadow.
+  static final Paint _shadowPaint = Paint()
+    ..filterQuality = FilterQuality.low
+    ..colorFilter = const ColorFilter.mode(
+      Palette.spriteShadow,
+      BlendMode.srcIn,
+    );
 
   void render(Canvas canvas, Sprite sprite, {Paint? paint}) =>
       sprite.render(canvas, position: _pos, size: _size, overridePaint: paint);
+
+  /// Drop shadow, then the sprite. [angle] is the component's rotation: the
+  /// shadow offset is counter-rotated so it always falls the same way on
+  /// screen, whichever way the car faces.
+  void renderWithShadow(
+    Canvas canvas,
+    Sprite sprite,
+    double angle, {
+    Paint? paint,
+  }) {
+    const dx = Tuning.shadowOffsetX;
+    const dy = Tuning.shadowOffsetY;
+    final c = cos(angle);
+    final s = sin(angle);
+    _shadowPos.setValues(_pos.x + dx * c + dy * s, _pos.y - dx * s + dy * c);
+    sprite.render(
+      canvas,
+      position: _shadowPos,
+      size: _size,
+      overridePaint: _shadowPaint,
+    );
+    render(canvas, sprite, paint: paint);
+  }
 }

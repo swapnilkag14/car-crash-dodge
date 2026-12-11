@@ -7,6 +7,7 @@ import '../art/art_atlas.dart';
 import '../config/tuning.dart';
 import '../crash_game.dart';
 import 'player_car.dart';
+import 'pooled.dart';
 
 enum ObstacleKind { rock, barrel, cone, oil }
 
@@ -16,7 +17,7 @@ enum ObstacleKind { rock, barrel, cone, oil }
 /// Enemy-vs-obstacle contacts are handled on the enemy side; this class
 /// handles the player.
 class Obstacle extends PositionComponent
-    with HasGameReference<CrashGame>, CollisionCallbacks {
+    with HasGameReference<CrashGame>, CollisionCallbacks, PooledRemoval {
   Obstacle(this.kind, {required this.onReleased})
     : radius = radiusOf(kind),
       super(
@@ -56,9 +57,8 @@ class Obstacle extends PositionComponent
 
   void place(double x, double y, int obstacleId, double rotation) {
     position.setValues(x, y);
-    // Only oil rotates: the others have a baked drop shadow that must keep
-    // pointing the same way as the cars'.
-    angle = kind == ObstacleKind.oil ? rotation : 0;
+    // Random rotation for variety; shadows are drawn screen-fixed at runtime.
+    angle = rotation;
     id = obstacleId;
     alive = true;
   }
@@ -68,13 +68,14 @@ class Obstacle extends PositionComponent
     if (!alive || isSolid || !isHazard) return;
     alive = false;
     game.obstacles.markDestroyed(id);
-    removeFromParent();
+    releaseToPool();
   }
 
   /// Returns to the pool without marking destroyed (chunk unloaded / reset).
   void recycle() {
+    if (!alive) return; // already smashed or recycled
     alive = false;
-    removeFromParent();
+    releaseToPool();
   }
 
   @override
@@ -102,5 +103,12 @@ class Obstacle extends PositionComponent
   }
 
   @override
-  void render(Canvas canvas) => _renderer.render(canvas, _sprite);
+  void render(Canvas canvas) {
+    if (!alive) return; // smashed; removal pending
+    if (kind == ObstacleKind.oil) {
+      _renderer.render(canvas, _sprite); // flat on the ground
+    } else {
+      _renderer.renderWithShadow(canvas, _sprite, angle);
+    }
+  }
 }

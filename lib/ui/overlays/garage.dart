@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../game/art/art_atlas.dart';
 import '../../game/config/tuning.dart';
 import '../../game/crash_game.dart';
+import '../ui_assets.dart';
 import 'menu_widgets.dart';
 
 /// Garage: browse cars, buy with banked coins, pick the one to drive.
@@ -39,7 +40,10 @@ class _GarageState extends State<Garage> {
           children: [
             const SizedBox(height: 16),
             const MenuTitle('GARAGE'),
-            MenuLine('Coins  ${save.totalCoins}'),
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: CoinAmount(save.totalCoins),
+            ),
             const SizedBox(height: 8),
             Expanded(
               child: ListView(

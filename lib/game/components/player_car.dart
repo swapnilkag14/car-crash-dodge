@@ -188,7 +188,7 @@ class PlayerCar extends PositionComponent with HasGameReference<CrashGame> {
         (_invulnerable / Tuning.blinkInterval).floor().isOdd) {
       return; // blink
     }
-    _sprite.render(canvas, _frames[_frameIndex]);
+    _sprite.renderWithShadow(canvas, _frames[_frameIndex], angle);
     if (hasShield && !isDestroyed) {
       canvas.drawCircle(c, size.x * Tuning.shieldRingScale, _shieldPaint);
     }

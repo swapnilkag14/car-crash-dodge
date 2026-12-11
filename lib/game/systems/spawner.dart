@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flame/components.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../components/enemies/bomb_car.dart';
 import '../components/enemies/police_car.dart';
@@ -182,6 +183,10 @@ class Spawner extends Component with HasGameReference<CrashGame> {
     _alive[type] = _alive[type]! + 1;
     game.world.add(enemy);
   }
+
+  /// Spawns one enemy of [type] right now (tests only).
+  @visibleForTesting
+  void spawnForTest(EnemyType type) => _spawn(type, 0);
 
   void _release(EnemyCar enemy) {
     active.remove(enemy);

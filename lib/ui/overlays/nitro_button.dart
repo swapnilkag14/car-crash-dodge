@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../../game/config/tuning.dart';
 import '../../game/crash_game.dart';
+import '../ui_assets.dart';
 
 /// Nitro button above the drift button. The ring shows the charge; a press
 /// fires the boost when full. Raw [Listener] so it reacts on touch-down and
@@ -77,13 +78,10 @@ class _NitroButtonState extends State<NitroButton>
                       ? Palette.nitroButtonReady
                       : Palette.nitroButtonEmpty,
                 ),
-                child: const Text(
-                  'NITRO',
-                  style: TextStyle(
-                    color: Palette.driftButtonText,
-                    fontSize: 13,
-                    letterSpacing: 1,
-                  ),
+                child: GameIcon(
+                  UiAssets.nitro,
+                  size: Tuning.nitroButtonSize * 0.5,
+                  dimmed: !(ready || _active),
                 ),
               ),
             ),

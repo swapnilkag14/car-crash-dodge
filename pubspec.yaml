@@ -63,6 +63,7 @@ flutter:
   assets:
     - assets/audio/
     - assets/images/
+    - assets/images/ui/
 
   fonts:
     - family: LilitaOne
